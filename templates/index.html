@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+
+{% block title %}Matches | Soccer Cloud{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/matches.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<main class="container">
+
+    <h1>Match Results</h1>
+    <p class="status">{{ selected_date }}</p>
+
+    <section class="competitions-list">
+
+        {% for league in leagues %}
+
+        <details class="league-group">
+
+            <summary class="league-header">
+
+                <img
+                    src="{{ league.logo }}"
+                    alt="{{ league.name }} logo"
+                    class="league-logo"
+                    loading="lazy">
+
+                <div class="league-info">
+                    <strong>{{ league.name }}</strong>
+
+                    <span class="league-country">
+
+                        {% if league.flag %}
+                            <img
+                                src="{{ league.flag }}"
+                                alt=""
+                                class="country-flag">
+                        {% endif %}
+
+                        {{ league.country }}
+                    </span>
+                </div>
+
+                <span class="match-count">
+                    {{ league.matches|length }}
+                </span>
+
+                <span class="league-chevron" aria-hidden="true">
+                    &#8964;
+                </span>
+
+            </summary>
+
+            <div class="league-matches">
+
+                {% for match in league.matches %}
+
+                <div class="compact-match">
+
+                    <div class="compact-teams">
+
+                        <div class="compact-team">
+                            <img
+                                src="{{ match.teams.home.logo }}"
+                                alt=""
+                                loading="lazy">
+
+                            <span>
+                                {{ match.teams.home.name }}
+                            </span>
+                        </div>
+
+                        <div class="compact-team">
+                            <img
+                                src="{{ match.teams.away.logo }}"
+                                alt=""
+                                loading="lazy">
+
+                            <span>
+                                {{ match.teams.away.name }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="compact-scores">
+                        <span>
+                            {{ match.goals.home
+                               if match.goals.home is not none
+                               else '-' }}
+                        </span>
+
+                        <span>
+                            {{ match.goals.away
+                               if match.goals.away is not none
+                               else '-' }}
+                        </span>
+                    </div>
+
+                    <span class="compact-status">
+                        {{ match.fixture.status.short }}
+                    </span>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </details>
+
+        {% else %}
+
+        <p>No matches available for this date.</p>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/timezone.js') }}"></script>
+{% endblock %}

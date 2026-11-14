@@ -1,0 +1,7 @@
+/* Soccer Cloud stylesheet entrypoint. Existing templates can keep linking to
+   url_for('static', filename='style.css') unchanged. */
+@import url('./css/base.css');
+@import url('./css/navbar.css');
+@import url('./css/matches.css');
+@import url('./css/competitions.css');
+@import url('./css/errors.css');

@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Competitions | Soccer Cloud{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet"
+      href="{{ url_for('static',
+                       filename='css/competitions.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<main class="container competition-page">
+
+    <!-- ==================================
+         FEATURED CAROUSELS
+         ================================== -->
+
+    {% set sections = [
+        ("Featured Leagues", featured_leagues),
+        ("Continental Competitions", continental_competitions)
+    ] %}
+
+    {% for title, competitions in sections %}
+
+    <section class="catalog-section">
+
+        <div class="catalog-heading">
+            <h2>{{ title }}</h2>
+
+            <div class="carousel-controls">
+                <button type="button"
+                        class="carousel-arrow"
+                        data-direction="-1"
+                        aria-label="Scroll {{ title }} left">
+                    &#10094;
+                </button>
+
+                <button type="button"
+                        class="carousel-arrow"
+                        data-direction="1"
+                        aria-label="Scroll {{ title }} right">
+                    &#10095;
+                </button>
+            </div>
+        </div>
+
+        <div class="competition-carousel">
+
+            {% for item in competitions %}
+                {% include "components/_competition_card.html" %}
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% endfor %}
+
+
+    <!-- ==================================
+         BROWSE ALL COMPETITIONS
+         ================================== -->
+
+    <section class="browse-section">
+
+        <h2>Browse All Competitions</h2>
+
+        <div class="browse-list">
+
+            <!-- User country -->
+
+            <details class="browse-group">
+
+                <summary class="browse-header">
+
+                    <span class="browse-label">
+
+                        {% if local_competitions
+                           and local_competitions[0].country.flag %}
+
+                            <img
+                                src="{{ local_competitions[0].country.flag }}"
+                                alt=""
+                                class="browse-flag">
+
+                        {% endif %}
+
+                        {{ user_country }}
+
+                    </span>
+
+                    <span class="browse-count">
+                        {{ local_competitions|length }}
+                    </span>
+
+                </summary>
+
+                <div class="browse-items">
+                    {% with items=local_competitions %}
+                        {% include "components/_competition_list.html" %}
+                    {% endwith %}
+                </div>
+
+            </details>
+
+
+            <!-- World competitions -->
+
+            <details class="browse-group">
+
+                <summary class="browse-header">
+
+                    <span class="browse-label">
+                        {% include "components/_region_icon.html" %}
+                        World
+                    </span>
+
+                    <span class="browse-count">
+                        {{ world_competitions|length }}
+                    </span>
+
+                </summary>
+
+                <div class="browse-items">
+                    {% with items=world_competitions %}
+                        {% include "components/_competition_list.html" %}
+                    {% endwith %}
+                </div>
+
+            </details>
+
+
+            <!-- Continental competitions -->
+
+            {% for region, competitions in continental_regions.items() %}
+            {% if competitions %}
+
+            <details class="browse-group">
+
+                <summary class="browse-header">
+
+                    <span class="browse-label">
+                        {% include "components/_region_icon.html" %}
+                        {{ region }}
+                    </span>
+
+                    <span class="browse-count">
+                        {{ competitions|length }}
+                    </span>
+
+                </summary>
+
+                <div class="browse-items">
+                    {% with items=competitions %}
+                        {% include "components/_competition_list.html" %}
+                    {% endwith %}
+                </div>
+
+            </details>
+
+            {% endif %}
+            {% endfor %}
+
+
+            <!-- National competitions -->
+
+            {% for country, competitions in countries.items() %}
+
+            <details class="browse-group">
+
+                <summary class="browse-header">
+
+                    <span class="browse-label">
+
+                        {% if competitions
+                           and competitions[0].country.flag %}
+
+                            <img
+                                src="{{ competitions[0].country.flag }}"
+                                alt=""
+                                class="browse-flag">
+
+                        {% endif %}
+
+                        {{ country }}
+
+                    </span>
+
+                    <span class="browse-count">
+                        {{ competitions|length }}
+                    </span>
+
+                </summary>
+
+                <div class="browse-items">
+                    {% with items=competitions %}
+                        {% include "components/_competition_list.html" %}
+                    {% endwith %}
+                </div>
+
+            </details>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script src="{{ url_for('static',
+                        filename='js/carousel.js') }}"></script>
+{% endblock %}

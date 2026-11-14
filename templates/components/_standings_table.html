@@ -1,0 +1,80 @@
+
+{% if standings %}
+
+<div class="standings-container">
+
+    {% for group in standings %}
+
+    <section class="standings-group">
+
+        <h3 class="standings-group-title">
+            {{ group.name }}
+        </h3>
+
+        <div class="standings-table-wrapper">
+
+            <table class="standings-table">
+
+                <thead>
+                    <tr>
+                        <th>Pos</th>
+                        <th>Team</th>
+                        <th>P</th>
+                        <th>W</th>
+                        <th>D</th>
+                        <th>L</th>
+                        <th>GF</th>
+                        <th>GA</th>
+                        <th>GD</th>
+                        <th>Pts</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for team in group.teams %}
+
+                    <tr>
+                        <td>{{ team.rank }}</td>
+
+                        <td class="standings-team">
+                            <img src="{{ team.team_logo }}"
+                                 alt=""
+                                 loading="lazy">
+
+                            <span>{{ team.team_name }}</span>
+                        </td>
+
+                        <td>{{ team.played }}</td>
+                        <td>{{ team.wins }}</td>
+                        <td>{{ team.draws }}</td>
+                        <td>{{ team.losses }}</td>
+                        <td>{{ team.goals_for }}</td>
+                        <td>{{ team.goals_against }}</td>
+                        <td>{{ team.goal_difference }}</td>
+
+                        <td class="standings-points">
+                            {{ team.points }}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<p class="standings-empty">
+    Standings are not available for this competition
+    and season.
+</p>
+
+{% endif %}

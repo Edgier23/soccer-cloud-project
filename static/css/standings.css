@@ -1,0 +1,83 @@
+/* =========================================
+   STANDINGS
+   ========================================= */
+
+.standings-container {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 22px;
+}
+
+.standings-group {
+    min-width: 0;
+}
+
+.standings-group-title {
+    margin: 0 0 14px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.standings-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.standings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: center;
+}
+
+.standings-table th {
+    padding: 13px 10px;
+    background: var(--background);
+    color: var(--text-secondary);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.standings-table td {
+    padding: 12px 10px;
+    border-top: 1px solid var(--border);
+    color: var(--text-primary);
+}
+
+.standings-table tbody tr:hover {
+    background: var(--surface-hover);
+}
+
+.standings-table th:nth-child(2),
+.standings-table td:nth-child(2) {
+    text-align: left;
+}
+
+.standings-team {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 170px;
+    white-space: nowrap;
+}
+
+.standings-team img {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.standings-points {
+    font-weight: 700;
+    color: var(--utsa-orange) !important;
+}
+
+.standings-empty {
+    padding: 20px 0;
+    color: var(--text-secondary);
+}

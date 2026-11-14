@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ competition.league.name }} | Soccer Cloud
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet"
+      href="{{ url_for('static',
+                       filename='css/competition_detail.css') }}">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/standings.css') }}">
+
+{% endblock %}
+
+{% block content %}
+
+<main class="container competition-detail-page">
+
+    <a class="detail-back"
+       href="{{ url_for('competitions.index') }}">
+        ← All Competitions
+    </a>
+
+    <section class="detail-header">
+
+        <div class="detail-identity">
+
+            <div class="detail-logo">
+                <img
+                    src="{{ competition.league.logo }}"
+                    alt="{{ competition.league.name }} logo">
+            </div>
+
+            <div class="detail-information">
+
+                <h1>{{ competition.league.name }}</h1>
+
+                <div class="detail-category">
+                    {% if competition.country.flag
+                          and category == competition.country.name %}
+                        <img src="{{ competition.country.flag }}"
+                             alt="">
+                    {% endif %}
+
+                    <span>{{ category }}</span>
+
+                    <span class="detail-type">
+                        {{ competition.league.type }}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <form method="get" class="season-form">
+            <label for="season">Season</label>
+
+            <select id="season" name="season">
+                {% for year in seasons %}
+                    <option value="{{ year }}"
+                        {% if year == selected_season %}
+                            selected
+                        {% endif %}>
+                        {{ year }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit"
+                    {% if not seasons %}disabled{% endif %}>
+                Apply
+            </button>
+        </form>
+
+    </section>
+
+    <section class="detail-content">
+
+        {% if selected_season %}
+
+            <h2>Season {{ selected_season }}</h2>
+
+            {% include "components/_standings_table.html" %}
+
+        {% else %}
+
+            <p>
+                No seasons are available with
+                the current API subscription.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+{% endblock %}

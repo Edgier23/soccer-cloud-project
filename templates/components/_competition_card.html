@@ -1,0 +1,17 @@
+<a class="competition-card"
+   href="{{ url_for('competitions.detail',
+                    league_id=item.league.id) }}">
+
+    <div class="competition-logo-box">
+        <img
+            src="{{ item.league.logo }}"
+            alt="{{ item.league.name }} logo"
+            loading="lazy">
+    </div>
+
+    <div class="competition-card-info">
+        <strong>{{ item.league.name }}</strong>
+        <span>{{ item.country.name }}</span>
+    </div>
+
+</a>

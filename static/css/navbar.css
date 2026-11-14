@@ -1,0 +1,123 @@
+header {
+
+    background: var(--utsa-navy);
+
+    padding: 20px 40px;
+
+    border-bottom: 2px solid var(--utsa-orange);
+
+}
+
+.logo {
+
+    font-size: 24px;
+
+    font-weight: bold;
+
+    letter-spacing: 1px;
+
+}
+
+.logo span {
+
+    color: var(--utsa-orange);
+
+}
+
+.site-header {
+
+    padding: 0 24px;
+
+}
+
+.header-content {
+
+    max-width: 1100px;
+
+    margin: 0 auto;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 24px;
+
+    flex-wrap: wrap;
+
+}
+
+.logo {
+
+    color: var(--text-primary);
+
+    text-decoration: none;
+
+    white-space: nowrap;
+
+}
+
+.main-nav {
+
+    display: flex;
+
+    gap: 8px;
+
+}
+
+.main-nav a {
+
+    color: var(--text-secondary);
+
+    text-decoration: none;
+
+    padding: 20px 14px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    border-bottom: 3px solid transparent;
+
+    transition: color 0.2s, border-color 0.2s;
+
+}
+
+.main-nav a:hover {
+
+    color: var(--text-primary);
+
+}
+
+.main-nav a.active {
+
+    color: var(--utsa-orange);
+
+    border-bottom-color: var(--utsa-orange);
+
+}
+
+@media (max-width: 600px) {
+
+    .header-content {
+
+        justify-content: center;
+
+        gap: 4px;
+
+    }
+
+    .main-nav a {
+
+        padding: 12px;
+
+    }
+
+}
+
+/* =====================================
+
+   MATCHES - COMPACT COMPETITION LIST
+
+   ===================================== */

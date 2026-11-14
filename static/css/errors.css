@@ -1,0 +1,87 @@
+/* Custom 404 Error Page */
+
+.error-container {
+
+    min-height: 75vh;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-align: center;
+
+    padding: 40px 20px;
+
+}
+
+.error-code {
+
+    font-size: clamp(100px, 20vw, 200px);
+
+    font-weight: 800;
+
+    color: var(--utsa-orange);
+
+    line-height: 1;
+
+    letter-spacing: -8px;
+
+}
+
+.error-container h1 {
+
+    font-size: clamp(24px, 4vw, 36px);
+
+    margin: 24px 0 12px;
+
+}
+
+.error-container p {
+
+    color: var(--text-secondary);
+
+    max-width: 450px;
+
+    line-height: 1.6;
+
+}
+
+.home-button {
+
+    display: inline-block;
+
+    background: var(--utsa-orange);
+
+    color: white;
+
+    padding: 14px 28px;
+
+    border-radius: 8px;
+
+    text-decoration: none;
+
+    font-weight: bold;
+
+    margin-top: 24px;
+
+    transition: background 0.2s ease;
+
+}
+
+.home-button:hover {
+
+    background: #D94C19;
+
+}
+
+.home-button:focus-visible {
+
+    outline: 3px solid white;
+
+    outline-offset: 4px;
+
+}

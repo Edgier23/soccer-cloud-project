@@ -1,0 +1,21 @@
+{% for item in items %}
+
+<a class="browse-competition"
+   href="{{ url_for('competitions.detail',
+                    league_id=item.league.id) }}">
+
+    <img
+        src="{{ item.league.logo }}"
+        alt="{{ item.league.name }} logo"
+        loading="lazy">
+
+    <span>{{ item.league.name }}</span>
+
+    <span class="browse-item-arrow"
+          aria-hidden="true">
+        &#8250;
+    </span>
+
+</a>
+
+{% endfor %}
