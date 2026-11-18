@@ -1,0 +1,68 @@
+<section class="knockout-section">
+
+    <div class="knockout-heading">
+        <h2>Knockout Stage</h2>
+    </div>
+
+    {% if data_error %}
+
+        <p class="knockout-empty">
+            Unable to load knockout matches.
+        </p>
+
+    {% elif knockout_rounds %}
+
+        <!-- ROUND NAVIGATION -->
+
+        <nav class="knockout-rounds"
+             aria-label="Knockout rounds">
+
+            {% for round_name in knockout_rounds %}
+
+                <a
+                    data-knockout-round="{{ round_name }}"
+                    data-knockout-url="{{ url_for(
+                        'competitions.detail',
+                        league_id=competition.league.id,
+                        season=selected_season,
+                        tournament=selected_tournament.name if selected_tournament else None,
+                        tab='knockout',
+                        round=round_name
+                    ) }}"
+                    href="{{ url_for(
+                        'competitions.detail',
+                        league_id=competition.league.id,
+                        season=selected_season,
+                        tournament=selected_tournament.name if selected_tournament else None,
+                        tab='knockout',
+                        round=round_name
+                    ) }}"
+                    class="knockout-round
+                        {% if round_name == selected_knockout_round %}
+                            active
+                        {% endif %}">
+
+                    {{ round_name.split(' - ')[-1] }}
+
+                </a>
+
+            {% endfor %}
+
+        </nav>
+
+        <div id="knockout-results"
+            aria-live="polite">
+
+            {% include "components/_knockout_ties.html" %}
+
+        </div>
+
+    {% else %}
+
+        <p class="knockout-empty">
+            No knockout rounds available.
+        </p>
+
+    {% endif %}
+
+</section>

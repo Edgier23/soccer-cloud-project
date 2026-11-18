@@ -14,8 +14,11 @@ API_KEY = os.getenv("API_FOOTBALL_KEY")
 
 def init_cache(app):
     """Initialize the cache with the Flask application."""
-    app.config["CACHE_TYPE"] = "SimpleCache"
+    app.config["CACHE_TYPE"] = "FileSystemCache"
+    app.config["CACHE_DIR"] = "instance/cache"
     app.config["CACHE_DEFAULT_TIMEOUT"] = 900
+    app.config["CACHE_THRESHOLD"] = 1000
+
     cache.init_app(app)
 
 
@@ -76,7 +79,7 @@ def get_standings(league_id, season):
     return data.get("response", [])
 
 
-@cache.memoize(timeout=3600)
+@cache.memoize(timeout=86400)
 def get_leagues(league_id=None):
     """Retrieve available leagues and cups from API-Football."""
 
@@ -94,6 +97,67 @@ def get_leagues(league_id=None):
         f"{API_URL}/leagues",
         headers={"x-apisports-key": API_KEY},
         params=params,
+        timeout=15
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    if data.get("errors"):
+        raise ValueError(
+            f"API-Football error: {data['errors']}"
+        )
+
+    return data.get("response", [])
+
+@cache.memoize(timeout=86400)
+def get_fixture_rounds(league_id, season):
+    """Retrieve competition rounds for a given season."""
+
+    if not API_KEY:
+        raise ValueError("API_FOOTBALL_KEY is not configured")
+
+    print("CACHE MISS: Fetching competition rounds...")
+
+    response = requests.get(
+        f"{API_URL}/fixtures/rounds",
+        headers={"x-apisports-key": API_KEY},
+        params={
+            "league": league_id,
+            "season": season
+        },
+        timeout=15
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    if data.get("errors"):
+        raise ValueError(
+            f"API-Football error: {data['errors']}"
+        )
+
+    return data.get("response", [])
+
+@cache.memoize(timeout=3600)
+def get_fixtures_by_round(league_id, season, round_name):
+    """Retrieve fixtures for a competition round."""
+
+    if not API_KEY:
+        raise ValueError("API_FOOTBALL_KEY is not configured")
+
+    print("CACHE MISS: Fetching fixtures by round...")
+
+    response = requests.get(
+        f"{API_URL}/fixtures",
+        headers={"x-apisports-key": API_KEY},
+        params={
+            "league": league_id,
+            "season": season,
+            "round": round_name
+        },
         timeout=15
     )
 

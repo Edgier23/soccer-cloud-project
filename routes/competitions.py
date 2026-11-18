@@ -1,10 +1,11 @@
-
 from flask import Blueprint, render_template, current_app, abort, request
 from requests.exceptions import RequestException
 
 from services.football_api import (
     get_leagues,
-    get_standings
+    get_standings,
+    get_fixture_rounds,
+    get_fixtures_by_round
 )
 from utils.competition_processing import (
     organize_catalog,
@@ -13,6 +14,12 @@ from utils.competition_processing import (
     get_country_flag
 )
 from utils.standings_processing import process_standings
+from utils.fixture_processing import process_fixture
+from utils.knockout_processing import group_knockout_ties
+from utils.competition_structure import (
+    detect_tournaments,
+    classify_rounds
+)
 
 competitions_bp = Blueprint("competitions", __name__)
 
@@ -48,6 +55,11 @@ def index():
 
 @competitions_bp.route("/competitions/<int:league_id>")
 def detail(league_id):
+
+    # =====================================
+    # COMPETITION INFORMATION
+    # =====================================
+
     try:
         catalog = get_leagues()
 
@@ -68,7 +80,10 @@ def detail(league_id):
     if competition is None:
         abort(404)
 
-    # Seasons accessible through our current Free plan
+    # =====================================
+    # SEASON SELECTION
+    # =====================================
+
     seasons = sorted(
         [
             season["year"]
@@ -78,35 +93,273 @@ def detail(league_id):
         reverse=True
     )
 
-    selected_season = request.args.get(
-        "season", type=int
-    )
+    selected_season = request.args.get("season", type=int)
 
     if selected_season not in seasons:
         selected_season = seasons[0] if seasons else None
 
+    # =====================================
+    # ACTIVE TAB
+    # =====================================
+
+    active_tab = request.args.get("tab", "standings")
+
+    if active_tab not in ("standings", "matches", "knockout"):
+        active_tab = "standings"
+
+    # =====================================
+    # INITIAL DATA
+    # =====================================
+
     standings = []
+    rounds = []
+    matches = []
+
+    tournaments = []
+    selected_tournament = None
+
+    selected_round = None
+    data_error = False
+
+    has_knockout = False
+    knockout_rounds = []
+
+    selected_knockout_round = None
+    knockout_ties = []
 
     if selected_season is not None:
+
+        # =====================================
+        # LOAD COMPETITION STRUCTURE
+        # =====================================
+
+        all_standings = []
+        all_rounds = []
+
+        standings_error = False
+        rounds_error = False
+
         try:
             raw_standings = get_standings(
                 league_id,
                 selected_season
             )
 
-            standings = process_standings(raw_standings)
+            all_standings = process_standings(raw_standings)
 
-        except Exception:
+        except (RequestException, ValueError):
+            standings_error = True
+
             current_app.logger.exception(
                 "Unable to retrieve standings for league %s",
                 league_id
             )
 
+        try:
+            all_rounds = get_fixture_rounds(
+                league_id,
+                selected_season
+            )
+
+        except (RequestException, ValueError):
+            rounds_error = True
+
+            current_app.logger.exception(
+                "Unable to retrieve rounds for league %s",
+                league_id
+            )
+
+        # =====================================
+        # DETECT INDEPENDENT TOURNAMENTS
+        # =====================================
+
+        if all_standings and all_rounds:
+
+            tournaments = detect_tournaments(
+                all_standings,
+                all_rounds
+            )
+
+            if tournaments:
+
+                tournaments.sort(
+                    key=lambda tournament: all_rounds.index(
+                        tournament["rounds"][0]
+                    )
+                )
+
+                requested_tournament = request.args.get(
+                    "tournament"
+                )
+
+                selected_tournament = next(
+                    (
+                        tournament
+                        for tournament in tournaments
+                        if tournament["name"] == requested_tournament
+                    ),
+                    tournaments[0]
+                )
+
+        # =====================================
+        # FILTER BY SELECTED TOURNAMENT
+        # =====================================
+
+        if selected_tournament:
+
+            available_standings = [
+                selected_tournament["standings"]
+            ]
+
+            available_rounds = selected_tournament["rounds"]
+
+        else:
+
+            available_standings = all_standings
+            available_rounds = all_rounds
+
+        # =====================================
+        # CLASSIFY AVAILABLE ROUNDS
+        # =====================================
+
+        round_structure = classify_rounds(available_rounds)
+
+        regular_rounds = round_structure["matches"]
+        knockout_rounds = round_structure["knockout"]
+
+        has_knockout = round_structure["has_knockout"]
+
+        # =====================================
+        # STANDINGS TAB
+        # =====================================
+
+        if active_tab == "standings":
+
+            standings = available_standings
+            data_error = standings_error
+
+        # =====================================
+        # MATCHES TAB
+        # =====================================
+
+        elif active_tab == "matches":
+
+            rounds = regular_rounds
+            data_error = rounds_error
+
+            requested_round = request.args.get("round")
+
+            if requested_round in rounds:
+                selected_round = requested_round
+
+            elif rounds:
+                selected_round = rounds[-1]
+
+            if selected_round:
+
+                try:
+                    raw_matches = get_fixtures_by_round(
+                        league_id,
+                        selected_season,
+                        selected_round
+                    )
+
+                    matches = [
+                        process_fixture(match)
+                        for match in raw_matches
+                    ]
+
+                    matches.sort(
+                        key=lambda match: match["date"] or ""
+                    )
+
+                except (RequestException, ValueError):
+                    data_error = True
+
+                    current_app.logger.exception(
+                        "Unable to retrieve matches for league %s",
+                        league_id
+                    )
+
+        elif active_tab == "knockout":
+
+            data_error = rounds_error
+
+            requested_round = request.args.get("round")
+
+            if requested_round in knockout_rounds:
+                selected_knockout_round = requested_round
+
+            elif knockout_rounds:
+                selected_knockout_round = knockout_rounds[-1]
+
+            if selected_knockout_round:
+
+                try:
+                    raw_fixtures = get_fixtures_by_round(
+                        league_id,
+                        selected_season,
+                        selected_knockout_round
+                    )
+
+                    fixtures = [
+                        process_fixture(fixture)
+                        for fixture in raw_fixtures
+                    ]
+
+                    knockout_ties = group_knockout_ties(
+                        fixtures
+                    )
+
+                except (RequestException, ValueError):
+                    data_error = True
+
+                    current_app.logger.exception(
+                        "Unable to retrieve knockout fixtures for league %s",
+                        league_id
+                    )
+
+    # =====================================
+    # PARTIAL KNOCKOUT RESPONSE
+    # =====================================
+
+    if (
+        active_tab == "knockout"
+        and request.args.get("partial") == "1"
+    ):
+        return render_template(
+            "components/_knockout_ties.html",
+            knockout_ties=knockout_ties,
+            selected_knockout_round=selected_knockout_round,
+            data_error=data_error
+        )
+
+    # =====================================
+    # FULL PAGE RESPONSE
+    # =====================================
     return render_template(
         "competition_detail.html",
         competition=competition,
         category=get_competition_category(competition),
+
         seasons=seasons,
+        selected_season=selected_season,
+
+        active_tab=active_tab,
+
+        tournaments=tournaments,
+        selected_tournament=selected_tournament,
+
         standings=standings,
-        selected_season=selected_season
+        rounds=rounds,
+        selected_round=selected_round,
+        matches=matches,
+
+        has_knockout=has_knockout,
+        knockout_rounds=knockout_rounds,
+
+        selected_knockout_round=selected_knockout_round,
+        knockout_ties=knockout_ties,
+
+        data_error=data_error
     )

@@ -130,3 +130,72 @@
         flex-wrap: wrap;
     }
 }
+/* =========================================
+   TOURNAMENT SELECTOR
+   ========================================= */
+
+.tournament-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    width: 100%;
+    box-sizing: border-box;
+
+    margin: 24px 0;
+    padding: 5px;
+
+    background: #172638;
+    border: 1px solid #2b3d50;
+    border-radius: 10px;
+}
+
+.tournament-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1;
+
+    padding: 10px 24px;
+    border-radius: 7px;
+
+    color: #aebdca;
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: background 0.2s ease,
+                color 0.2s ease;
+}
+
+.tournament-option:hover {
+    color: #ffffff;
+    background: #263b50;
+}
+
+.tournament-option.active {
+    color: #ffffff;
+    background: #f15a22;
+}
+
+.tournament-option.active:hover {
+    background: #dc4b16;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .tournament-selector {
+        width: 100%;
+    }
+
+    .tournament-option {
+        flex: 1;
+        padding: 10px 14px;
+    }
+}

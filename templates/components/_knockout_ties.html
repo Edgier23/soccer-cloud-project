@@ -1,0 +1,132 @@
+ <!-- KNOCKOUT TIES -->
+
+{% if knockout_ties %}
+
+    <div class="knockout-ties">
+
+        {% for tie in knockout_ties %}
+
+            {% set matches = tie.matches %}
+            {% set result = tie.result %}
+            {% set first_match = matches[0] %}
+            {% set home = first_match.home %}
+            {% set away = first_match.away %}
+
+            <article class="knockout-tie">
+
+                <div class="knockout-tie-header">
+
+                    <span>
+                        {{ selected_knockout_round.split(' - ')[-1] }}
+                    </span>
+
+                    <span class="knockout-legs">
+                        {{ matches | length }}
+                        {% if matches | length == 1 %}
+                            Match
+                        {% else %}
+                            Matches
+                        {% endif %}
+                    </span>
+
+                </div>
+
+                <div class="knockout-team
+                    {% if result.winner_id == home.id %}
+                        knockout-winner
+                    {% endif %}">
+
+                    <div class="knockout-team-info">
+
+                        {% if home.logo %}
+                            <img src="{{ home.logo }}"
+                                    alt="">
+                        {% endif %}
+
+                        <span>{{ home.name }}</span>
+
+                    </div>
+
+                    <div class="knockout-team-result">
+
+                        {% if result.aggregate %}
+                            {{ result.aggregate.get(home.id, '-') }}
+                        {% else %}
+                            {{ home.goals if home.goals is not none else '-' }}
+                        {% endif %}
+
+                        {% if result.penalties is defined and result.penalties %}
+                            <span class="knockout-penalties">
+                                ({{ result.penalties.get(home.id, '-') }})
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div class="knockout-team
+                    {% if result.winner_id == away.id %}
+                        knockout-winner
+                    {% endif %}">
+
+                    <div class="knockout-team-info">
+
+                        {% if away.logo %}
+                            <img src="{{ away.logo }}"
+                                    alt="">
+                        {% endif %}
+
+                        <span>{{ away.name }}</span>
+
+                    </div>
+
+                    <div class="knockout-team-result">
+
+                        {% if result.aggregate %}
+                            {{ result.aggregate.get(away.id, '-') }}
+                        {% else %}
+                            {{ away.goals if away.goals is not none else '-' }}
+                        {% endif %}
+
+                        {% if result.penalties is defined and result.penalties %}
+                            <span class="knockout-penalties">
+                                ({{ result.penalties.get(away.id, '-') }})
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div class="knockout-tie-footer">
+
+                    {% if result.winner %}
+
+                        <span class="knockout-advanced">
+                            ✓ {{ result.winner }}
+                        </span>
+
+                    {% else %}
+
+                        <span class="knockout-pending">
+                            {{ result.reason }}
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <p class="knockout-empty">
+        No knockout matches available for this round.
+    </p>
+
+{% endif %}

@@ -1,0 +1,172 @@
+/* =========================================
+   COMPETITION NAVIGATION
+   ========================================= */
+
+.competition-tabs {
+    display: flex;
+    gap: 24px;
+
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+}
+
+.competition-tab {
+    display: inline-block;
+    padding: 12px 4px;
+
+    text-decoration: none;
+    color: var(--text-secondary);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    border-bottom: 2px solid transparent;
+}
+
+.competition-tab:hover {
+    color: var(--text-primary);
+}
+
+.competition-tab.active {
+    color: var(--utsa-orange);
+    border-bottom-color: var(--utsa-orange);
+}
+
+/* =========================================
+   ROUND SELECTOR
+   ========================================= */
+
+.matches-round-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-bottom: 24px;
+}
+
+.matches-round-form label {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.matches-round-form select,
+.matches-round-form button {
+    padding: 10px 12px;
+
+    background: var(--background);
+    color: var(--text-primary);
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.matches-round-form select {
+    max-width: 100%;
+}
+
+.matches-round-form button {
+    cursor: pointer;
+}
+
+.matches-round-form button:hover {
+    border-color: var(--utsa-orange);
+}
+
+/* =========================================
+   MATCH LIST
+   ========================================= */
+
+.competition-matches {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.competition-match {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    padding: 14px 18px;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.competition-match-teams {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.competition-match-team {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.competition-match-team img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.competition-match-team span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.competition-match-score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-width: 30px;
+}
+
+.competition-match-score strong {
+    font-size: 15px;
+}
+
+.competition-match-status {
+    min-width: 48px;
+    text-align: right;
+
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.matches-empty {
+    padding: 20px 0;
+    color: var(--text-secondary);
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .competition-match {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .competition-match-team span {
+        font-size: 12px;
+    }
+
+    .competition-tabs {
+        gap: 18px;
+    }
+}

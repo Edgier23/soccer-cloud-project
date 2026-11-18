@@ -1,0 +1,162 @@
+/* =========================================
+   KNOCKOUT SECTION
+   ========================================= */
+
+.knockout-heading {
+    margin-bottom: 24px;
+}
+
+.knockout-heading h2 {
+    margin: 0;
+    font-size: 24px;
+    color: #ffffff;
+}
+
+/* =========================================
+   ROUND NAVIGATION
+   ========================================= */
+
+.knockout-rounds {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    overflow-x: auto;
+
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+}
+
+.knockout-round {
+    flex-shrink: 0;
+
+    padding: 10px 18px;
+
+    background: #0b1728;
+    border: 1px solid #2b3d50;
+    border-radius: 8px;
+
+    color: #aebdca;
+    text-decoration: none;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: all 0.2s ease;
+}
+
+.knockout-round:hover {
+    color: #ffffff;
+    border-color: #f15a22;
+}
+
+.knockout-round.active {
+    color: #ffffff;
+    background: #f15a22;
+    border-color: #f15a22;
+}
+
+/* =========================================
+   KNOCKOUT TIES
+   ========================================= */
+
+.knockout-ties {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(260px, 1fr)
+    );
+    gap: 16px;
+}
+
+.knockout-tie {
+    overflow: hidden;
+
+    background: #0b1728;
+    border: 1px solid #2b3d50;
+    border-radius: 12px;
+}
+
+.knockout-tie-header {
+    display: flex;
+    justify-content: space-between;
+
+    padding: 12px 16px;
+
+    border-bottom: 1px solid #2b3d50;
+
+    color: #aebdca;
+    font-size: 12px;
+}
+
+.knockout-team {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 12px 16px;
+
+    color: #aebdca;
+}
+
+.knockout-team-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.knockout-team-info img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.knockout-team-info span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.knockout-team-result {
+    margin-left: 12px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.knockout-winner {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.knockout-winner .knockout-team-result {
+    color: #f15a22;
+}
+
+.knockout-tie-footer {
+    padding: 12px 16px;
+
+    border-top: 1px solid #2b3d50;
+    font-size: 12px;
+}
+
+.knockout-advanced {
+    color: #78c99a;
+}
+
+.knockout-pending {
+    color: #aebdca;
+}
+
+.knockout-empty {
+    padding: 24px 0;
+    color: #aebdca;
+}
+
+.knockout-penalties {
+    margin-left: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #aebdca;
+}

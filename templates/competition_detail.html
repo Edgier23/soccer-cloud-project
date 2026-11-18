@@ -11,6 +11,12 @@
 <link rel="stylesheet"
       href="{{ url_for('static', filename='css/standings.css') }}">
 
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/matches_detail.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/knockout.css') }}">
+
 {% endblock %}
 
 {% block content %}
@@ -55,6 +61,9 @@
         </div>
 
         <form method="get" class="season-form">
+            <input type="hidden"
+                    name="tab"
+                    value="{{ active_tab }}">
             <label for="season">Season</label>
 
             <select id="season" name="season">
@@ -76,20 +85,124 @@
 
     </section>
 
+    {% if tournaments %}
+
+    <nav class="tournament-selector"
+        aria-label="Select tournament">
+
+        {% for tournament in tournaments %}
+
+        <a
+            href="{{ url_for(
+                'competitions.detail',
+                league_id=competition.league.id,
+                season=selected_season,
+                tab=active_tab,
+                tournament=tournament.name
+            ) }}"
+            class="tournament-option
+                {% if selected_tournament.name == tournament.name %}
+                    active
+                {% endif %}"
+            {% if selected_tournament.name == tournament.name %}
+                aria-current="page"
+            {% endif %}>
+
+            {{ tournament.name }}
+
+        </a>
+
+        {% endfor %}
+
+    </nav>
+
+    {% endif %}
+
     <section class="detail-content">
 
         {% if selected_season %}
 
-            <h2>Season {{ selected_season }}</h2>
+        <nav class="competition-tabs"
+            aria-label="Competition sections">
 
-            {% include "components/_standings_table.html" %}
+            <a
+                href="{{ url_for('competitions.detail',
+                        league_id=competition.league.id,
+                        season=selected_season,
+                        tournament=selected_tournament.name if selected_tournament else None,
+                        tab='standings') }}"
+                class="competition-tab
+                    {% if active_tab == 'standings' %}active{% endif %}"
+                {% if active_tab == 'standings' %}
+                    aria-current="page"
+                {% endif %}>
+                Standings
+            </a>
+
+            <a
+                href="{{ url_for('competitions.detail',
+                        league_id=competition.league.id,
+                        season=selected_season,
+                        tournament=selected_tournament.name if selected_tournament else None,
+                        tab='matches') }}"
+                class="competition-tab
+                    {% if active_tab == 'matches' %}active{% endif %}"
+                {% if active_tab == 'matches' %}
+                    aria-current="page"
+                {% endif %}>
+                Matches
+            </a>
+
+            {% if has_knockout %}
+
+            <a
+                href="{{ url_for(
+                    'competitions.detail',
+                    league_id=competition.league.id,
+                    season=selected_season,
+                    tournament=selected_tournament.name if selected_tournament else None,
+                    tab='knockout'
+                ) }}"
+                class="competition-tab
+                    {% if active_tab == 'knockout' %}active{% endif %}"
+                {% if active_tab == 'knockout' %}
+                    aria-current="page"
+                {% endif %}>
+
+                Knockout
+
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+        {% if active_tab == "standings" %}
+
+            {% if data_error %}
+                <p class="matches-empty">
+                    Unable to load standings. Please try again later.
+                </p>
+            {% else %}
+                {% include "components/_standings_table.html" %}
+            {% endif %}
+
+        {% elif active_tab == "matches" %}
+
+            {% include "components/_competition_matches.html" %}
+
+            {% elif active_tab == "knockout" %}
+
+                 {% include "components/_knockout_bracket.html" %}
+
+        {% endif %}
 
         {% else %}
 
-            <p>
-                No seasons are available with
-                the current API subscription.
-            </p>
+        <p>
+            No seasons are available with
+            the current API subscription.
+        </p>
 
         {% endif %}
 
@@ -97,4 +210,11 @@
 
 </main>
 
+<script
+    src="{{ url_for(
+        'static',
+        filename='js/knockout.js'
+    ) }}"
+    defer>
+</script>
 {% endblock %}

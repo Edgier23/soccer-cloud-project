@@ -1,0 +1,127 @@
+{% if data_error %}
+
+<p class="matches-empty">
+    Unable to load matches. Please try again later.
+</p>
+
+{% elif rounds %}
+
+<form method="get" class="matches-round-form">
+
+    <input
+        type="hidden"
+        name="season"
+        value="{{ selected_season }}">
+
+    <input
+        type="hidden"
+        name="tab"
+        value="matches">
+
+    <label for="round">Round</label>
+
+    {% if selected_tournament %}
+    <input
+        type="hidden"
+        name="tournament"
+        value="{{ selected_tournament.name }}">
+    {% endif %}
+
+    <select id="round" name="round">
+        
+        {% for round_name in rounds %}
+
+        <option
+            value="{{ round_name }}"
+            {% if round_name == selected_round %}
+                selected
+            {% endif %}>
+
+            {{ round_name }}
+
+        </option>
+
+        {% endfor %}
+
+    </select>
+
+    <button type="submit">Apply</button>
+
+</form>
+
+{% if matches %}
+
+<div class="competition-matches">
+
+    {% for match in matches %}
+
+    <div class="competition-match">
+
+        <div class="competition-match-teams">
+
+            <div class="competition-match-team">
+
+                {% if match.home.logo %}
+                <img src="{{ match.home.logo }}" alt="">
+                {% endif %}
+
+                <span>{{ match.home.name }}</span>
+
+            </div>
+
+            <div class="competition-match-team">
+
+                {% if match.away.logo %}
+                <img src="{{ match.away.logo }}" alt="">
+                {% endif %}
+
+                <span>{{ match.away.name }}</span>
+
+            </div>
+
+        </div>
+
+        <div class="competition-match-score">
+
+            {% if match.home.goals is not none
+                  and match.away.goals is not none %}
+
+                <strong>{{ match.home.goals }}</strong>
+                <strong>{{ match.away.goals }}</strong>
+
+            {% else %}
+
+                <span>–</span>
+                <span>–</span>
+
+            {% endif %}
+
+        </div>
+
+        <div class="competition-match-status">
+
+            {{ match.status or "TBD" }}
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<p class="matches-empty">
+    No matches available for this round.
+</p>
+
+{% endif %}
+
+{% else %}
+
+<p class="matches-empty">
+    No rounds available for this competition and season.
+</p>
+
+{% endif %}
