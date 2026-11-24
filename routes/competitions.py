@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, current_app, abort, request
+from flask import Blueprint, render_template, current_app, abort, request, Response
 from requests.exceptions import RequestException
 
 from services.football_api import (
@@ -14,6 +14,7 @@ from utils.competition_processing import (
     get_country_flag
 )
 from utils.standings_processing import process_standings
+from utils.charts import standings_points_chart
 from utils.fixture_processing import process_fixture
 from utils.knockout_processing import group_knockout_ties
 from utils.competition_structure import (
@@ -375,4 +376,36 @@ def detail(league_id):
         knockout_ties=knockout_ties,
 
         data_error=data_error
+    )
+
+@competitions_bp.route("/competitions/<int:league_id>/<int:season>/points.png")
+def points_chart(league_id, season):
+    """Matplotlib chart of points per team, served as a PNG image."""
+    group_name = request.args.get("group")
+
+    try:
+        groups = process_standings(get_standings(league_id, season))
+
+    except (RequestException, ValueError) as error:
+        current_app.logger.error("Points chart error: %s", error)
+        abort(502)
+
+    # Pick the requested group (e.g. "Group A"), or the first table
+    group = next(
+        (item for item in groups if item["name"] == group_name),
+        groups[0] if groups else None
+    )
+
+    if group is None:
+        abort(404)
+
+    png = standings_points_chart(group["teams"], group["name"])
+
+    if png is None:
+        abort(404)
+
+    return Response(
+        png,
+        mimetype="image/png",
+        headers={"Cache-Control": "public, max-age=300"}
     )

@@ -88,3 +88,46 @@ def match_stats_chart(stats, home_name, away_name):
     plt.close(fig)
 
     return buffer.getvalue()
+
+def standings_points_chart(teams, title):
+    """Return a PNG (bytes) of points for each team in a standings table."""
+
+    if not teams:
+        return None
+
+    teams = teams[::-1]  # so the leader is drawn at the top
+    names = [f"{team['rank']}. {team['team_name']}" for team in teams]
+    points = [team["points"] or 0 for team in teams]
+    positions = range(len(teams))
+
+    fig, ax = plt.subplots(figsize=(7, 0.32 * len(teams) + 1.2), dpi=120)
+
+    ax.barh(list(positions), points, height=0.7, color=HOME_COLOR)
+
+    # Points label at the end of each bar
+    largest = max(points) or 1
+    for p, value in zip(positions, points):
+        ax.text(value + largest * 0.01, p, str(value),
+                va="center", color=TEXT_COLOR, fontsize=8)
+
+    ax.set_title(title, loc="left", color=TEXT_COLOR, fontsize=11)
+    ax.set_xlabel("Points", color=MUTED_COLOR, fontsize=9)
+    ax.set_xlim(0, largest * 1.1)
+    ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+    ax.set_yticks(list(positions))
+    ax.set_yticklabels(names, color=TEXT_COLOR, fontsize=8)
+    ax.set_ylim(-0.6, len(teams) - 0.4)
+    ax.tick_params(axis="x", colors=MUTED_COLOR, labelsize=8)
+    ax.tick_params(axis="y", length=0)
+
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+
+    ax.grid(axis="x", color=GRID_COLOR, linewidth=0.6)
+    ax.set_axisbelow(True)
+
+    buffer = io.BytesIO()
+    fig.savefig(buffer, format="png", facecolor="white", bbox_inches="tight", pad_inches=0.2)
+    plt.close(fig)
+
+    return buffer.getvalue()

@@ -64,6 +64,17 @@
 
         </div>
 
+        <details class="points-chart">
+            <summary>Points chart</summary>
+            <img src="{{ url_for('competitions.points_chart',
+                                 league_id=competition.league.id,
+                                 season=selected_season,
+                                 group=group.name) }}"
+                 alt="Bar chart of points per team for {{ group.name }}"
+                 loading="lazy">
+            <p class="chart-note">Generated on the server with Python and Matplotlib.</p>
+        </details>
+
     </section>
 
     {% endfor %}

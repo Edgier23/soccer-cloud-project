@@ -81,3 +81,30 @@
     padding: 20px 0;
     color: var(--text-secondary);
 }
+
+
+.points-chart {
+    margin-top: 16px;
+}
+
+.points-chart summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--utsa-orange);
+}
+
+.points-chart img {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    margin-top: 12px;
+    border-radius: 10px;
+}
+
+.points-chart .chart-note {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
