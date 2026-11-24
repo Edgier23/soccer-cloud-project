@@ -45,6 +45,9 @@
 .back-link { font-size: 14px; text-decoration: none; color: var(--text-secondary); }
 .back-link:hover { color: var(--utsa-orange); }
 
+.match-chart { display: block; width: 100%; height: auto; }
+.chart-note { margin-top: 6px; font-size: 12px; color: var(--text-secondary); }
+
 @media (max-width: 600px) {
     .match-scoreboard { padding: 16px; }
     .match-team img { width: 44px; height: 44px; }
