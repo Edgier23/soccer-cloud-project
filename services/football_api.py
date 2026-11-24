@@ -199,3 +199,30 @@ def get_live_fixtures():
         raise ValueError(f"API-Football error: {data['errors']}")
 
     return data.get("response", [])
+
+
+@cache.memoize(timeout=60)
+def get_fixture(fixture_id):
+    """Retrieve one match, including events and statistics."""
+
+    if not API_KEY:
+        raise ValueError("API_FOOTBALL_KEY is not configured")
+
+    print("CACHE MISS: Fetching match details...")
+
+    response = requests.get(
+        f"{API_URL}/fixtures",
+        headers={"x-apisports-key": API_KEY},
+        params={"id": fixture_id},
+        timeout=15
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    if data.get("errors"):
+        raise ValueError(f"API-Football error: {data['errors']}")
+
+    results = data.get("response", [])
+    return results[0] if results else None

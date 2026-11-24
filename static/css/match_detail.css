@@ -1,0 +1,52 @@
+﻿.match-detail { max-width: 720px; }
+
+.match-league {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--text-secondary); font-size: 14px;
+}
+.match-league-logo { width: 24px; height: 24px; object-fit: contain; }
+
+.match-scoreboard {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center; gap: 16px;
+    padding: 24px; margin: 16px 0;
+    background: var(--background);
+    border: 1px solid var(--border); border-radius: 12px;
+}
+.match-team {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px; text-align: center; font-weight: 600;
+}
+.match-team img { width: 64px; height: 64px; object-fit: contain; }
+.match-score { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.match-score strong { font-size: 36px; }
+.match-status { font-size: 13px; font-weight: 600; color: var(--utsa-orange); }
+.match-venue { text-align: center; font-size: 14px; color: var(--text-secondary); }
+
+.match-section { margin-top: 28px; }
+.match-section h2 { font-size: 18px; margin-bottom: 12px; }
+
+.goal-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.goal-list li { font-size: 14px; }
+.goal-away { text-align: right; }
+.goal-minute { font-weight: 700; margin-right: 6px; }
+.goal-team { margin-left: 6px; font-size: 12px; color: var(--text-secondary); }
+
+.stats-table { display: flex; flex-direction: column; gap: 14px; }
+.stat-values {
+    display: flex; justify-content: space-between;
+    margin-bottom: 6px; font-size: 14px; font-weight: 600;
+}
+.stat-label { font-weight: 500; color: var(--text-secondary); }
+.stat-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.stat-bar-home { height: 100%; background: var(--utsa-orange); }
+
+.stats-empty { color: var(--text-secondary); }
+.back-link { font-size: 14px; text-decoration: none; color: var(--text-secondary); }
+.back-link:hover { color: var(--utsa-orange); }
+
+@media (max-width: 600px) {
+    .match-scoreboard { padding: 16px; }
+    .match-team img { width: 44px; height: 44px; }
+    .match-score strong { font-size: 28px; }
+}

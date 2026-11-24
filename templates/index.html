@@ -60,7 +60,9 @@
 
                 {% for match in league.matches %}
 
-                <div class="compact-match">
+                <a class="compact-match"
+                   href="{{ url_for('matches.detail', fixture_id=match.fixture.id) }}"
+                   style="text-decoration: none; color: inherit;">
 
                     <div class="compact-teams">
 
@@ -106,7 +108,7 @@
                         {% if is_live and match.fixture.status.elapsed %}{{ match.fixture.status.elapsed }}'{% else %}{{ match.fixture.status.short }}{% endif %}
                     </span>
 
-                </div>
+                </a>
 
                 {% endfor %}
 

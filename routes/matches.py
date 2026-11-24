@@ -1,8 +1,9 @@
-from flask import Blueprint, render_template, request, current_app
+from flask import Blueprint, render_template, request, current_app, abort
 from requests.exceptions import RequestException
 
-from services.football_api import get_fixtures, get_live_fixtures
+from services.football_api import get_fixtures, get_live_fixtures, get_fixture
 from utils.match_processing import group_matches
+from utils.stats_processing import process_match_stats
 from utils.timezone_utils import get_user_date
 
 matches_bp = Blueprint("matches", __name__)
@@ -49,4 +50,28 @@ def live():
         selected_date="Refreshes every 60 seconds",
         empty_message="No matches are being played right now.",
         is_live=True
+    )
+
+@matches_bp.route("/match/<int:fixture_id>")
+def detail(fixture_id):
+    try:
+        match = get_fixture(fixture_id)
+
+    except (RequestException, ValueError) as error:
+        current_app.logger.error("Match detail error: %s", error)
+        return "Unable to retrieve match.", 502
+
+    if match is None:
+        abort(404)
+
+    stats = process_match_stats(
+        match.get("statistics") or [],
+        match["teams"]["home"]["id"],
+        match["teams"]["away"]["id"]
+    )
+
+    return render_template(
+        "match_detail.html",
+        match=match,
+        stats=stats
     )

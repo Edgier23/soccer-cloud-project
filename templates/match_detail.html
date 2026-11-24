@@ -1,0 +1,104 @@
+﻿{% extends "base.html" %}
+
+{% block title %}{{ match.teams.home.name }} vs {{ match.teams.away.name }} | Soccer Cloud{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/match_detail.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<main class="container match-detail">
+
+    <p class="match-league">
+        <img src="{{ match.league.logo }}" alt="" class="match-league-logo">
+        {{ match.league.name }} &middot; {{ match.league.round }}
+    </p>
+
+    <section class="match-scoreboard">
+
+        <div class="match-team">
+            <img src="{{ match.teams.home.logo }}" alt="{{ match.teams.home.name }} logo">
+            <span>{{ match.teams.home.name }}</span>
+        </div>
+
+        <div class="match-score">
+            <strong>
+                {{ match.goals.home if match.goals.home is not none else '-' }}
+                &ndash;
+                {{ match.goals.away if match.goals.away is not none else '-' }}
+            </strong>
+            <span class="match-status">
+                {% if match.fixture.status.elapsed and match.fixture.status.short in ('1H', '2H', 'ET') %}
+                    {{ match.fixture.status.elapsed }}'
+                {% else %}
+                    {{ match.fixture.status.long }}
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="match-team">
+            <img src="{{ match.teams.away.logo }}" alt="{{ match.teams.away.name }} logo">
+            <span>{{ match.teams.away.name }}</span>
+        </div>
+
+    </section>
+
+    {% if match.fixture.venue and match.fixture.venue.name %}
+    <p class="match-venue">
+        {{ match.fixture.venue.name }}{% if match.fixture.venue.city %}, {{ match.fixture.venue.city }}{% endif %}
+    </p>
+    {% endif %}
+
+    {% set goals = (match.events or [])
+        | selectattr("type", "equalto", "Goal")
+        | rejectattr("detail", "equalto", "Missed Penalty")
+        | list %}
+
+    {% if goals %}
+    <section class="match-section">
+        <h2>Goals</h2>
+        <ul class="goal-list">
+            {% for goal in goals %}
+            <li class="{{ 'goal-home' if goal.team.id == match.teams.home.id else 'goal-away' }}">
+                <span class="goal-minute">{{ goal.time.elapsed }}'{% if goal.time.extra %}+{{ goal.time.extra }}{% endif %}</span>
+                {{ goal.player.name }}
+                {% if goal.detail == "Penalty" %}(pen){% elif goal.detail == "Own Goal" %}(og){% endif %}
+                <span class="goal-team">{{ goal.team.name }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    <section class="match-section">
+        <h2>Match Statistics</h2>
+
+        {% if stats %}
+        <div class="stats-table">
+            {% for row in stats %}
+            <div class="stat-row">
+                <div class="stat-values">
+                    <span>{{ row.home }}</span>
+                    <span class="stat-label">{{ row.label }}</span>
+                    <span>{{ row.away }}</span>
+                </div>
+                <div class="stat-bar">
+                    <div class="stat-bar-home" style="width: {{ row.home_share }}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="stats-empty">Statistics are not available for this match yet.</p>
+        {% endif %}
+    </section>
+
+    <p>
+        <a href="{{ url_for('matches.home') }}" class="back-link">&larr; Back to matches</a>
+    </p>
+
+</main>
+
+{% endblock %}
