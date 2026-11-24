@@ -121,3 +121,18 @@ header {
    MATCHES - COMPACT COMPETITION LIST
 
    ===================================== */
+
+
+/* Small screens: let the menu wrap instead of being cut off */
+@media (max-width: 700px) {
+    .header-content {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    .main-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+}

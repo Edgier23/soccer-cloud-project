@@ -170,3 +170,7 @@
         gap: 18px;
     }
 }
+
+.competition-match[role="link"]:hover {
+    border-color: var(--utsa-orange);
+}

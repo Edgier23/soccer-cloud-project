@@ -226,3 +226,28 @@ def get_fixture(fixture_id):
 
     results = data.get("response", [])
     return results[0] if results else None
+
+
+@cache.memoize(timeout=3600)
+def get_current_round(league_id, season):
+    """Return the round currently being played, or None."""
+
+    if not API_KEY:
+        raise ValueError("API_FOOTBALL_KEY is not configured")
+
+    response = requests.get(
+        f"{API_URL}/fixtures/rounds",
+        headers={"x-apisports-key": API_KEY},
+        params={"league": league_id, "season": season, "current": "true"},
+        timeout=15
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    if data.get("errors"):
+        raise ValueError(f"API-Football error: {data['errors']}")
+
+    results = data.get("response", [])
+    return results[0] if results else None

@@ -5,6 +5,7 @@ from services.football_api import (
     get_leagues,
     get_standings,
     get_fixture_rounds,
+    get_current_round,
     get_fixtures_by_round
 )
 from utils.competition_processing import (
@@ -267,7 +268,14 @@ def detail(league_id):
                 selected_round = requested_round
 
             elif rounds:
-                selected_round = rounds[-1]
+                try:
+                    current_round = get_current_round(league_id, selected_season)
+                except (RequestException, ValueError):
+                    current_round = None
+
+                selected_round = (
+                    current_round if current_round in rounds else rounds[-1]
+                )
 
             if selected_round:
 
