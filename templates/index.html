@@ -4,6 +4,7 @@
 {% block title %}Matches | Soccer Cloud{% endblock %}
 
 {% block styles %}
+{% if is_live %}<meta http-equiv="refresh" content="60">{% endif %}
 <link rel="stylesheet"
       href="{{ url_for('static', filename='css/matches.css') }}">
 {% endblock %}
@@ -12,14 +13,14 @@
 
 <main class="container">
 
-    <h1>Match Results</h1>
+    <h1>{{ page_title|default("Match Results") }}</h1>
     <p class="status">{{ selected_date }}</p>
 
     <section class="competitions-list">
 
         {% for league in leagues %}
 
-        <details class="league-group">
+        <details class="league-group" {% if is_live %}open{% endif %}>
 
             <summary class="league-header">
 
@@ -102,7 +103,7 @@
                     </div>
 
                     <span class="compact-status">
-                        {{ match.fixture.status.short }}
+                        {% if is_live and match.fixture.status.elapsed %}{{ match.fixture.status.elapsed }}'{% else %}{{ match.fixture.status.short }}{% endif %}
                     </span>
 
                 </div>
@@ -115,7 +116,7 @@
 
         {% else %}
 
-        <p>No matches available for this date.</p>
+        <p>{{ empty_message|default("No matches available for this date.") }}</p>
 
         {% endfor %}
 

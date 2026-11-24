@@ -175,3 +175,27 @@ def get_fixtures_by_round(league_id, season, round_name):
         )
 
     return data.get("response", [])
+@cache.memoize(timeout=30)
+def get_live_fixtures():
+    """Retrieve all matches currently in play."""
+
+    if not API_KEY:
+        raise ValueError("API_FOOTBALL_KEY is not configured")
+
+    print("CACHE MISS: Fetching live matches...")
+
+    response = requests.get(
+        f"{API_URL}/fixtures",
+        headers={"x-apisports-key": API_KEY},
+        params={"live": "all"},
+        timeout=15
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    if data.get("errors"):
+        raise ValueError(f"API-Football error: {data['errors']}")
+
+    return data.get("response", [])
