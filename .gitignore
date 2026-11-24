@@ -225,3 +225,6 @@ __marimo__/
 
 # Local diagnostic scripts
 /test_*.py
+
+# App Engine secrets
+env_variables.yaml

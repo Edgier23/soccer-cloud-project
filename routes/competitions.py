@@ -84,19 +84,32 @@ def detail(league_id):
     # SEASON SELECTION
     # =====================================
 
+    all_seasons = competition.get("seasons", [])
+
+    # Paid plan: show recent seasons, including the current one
     seasons = sorted(
         [
             season["year"]
-            for season in competition.get("seasons", [])
-            if season["year"] in (2022, 2023, 2024)
+            for season in all_seasons
+            if season["year"] >= 2020
         ],
         reverse=True
+    )
+
+    # Default to the season API-Football marks as current
+    current_season = next(
+        (
+            season["year"]
+            for season in all_seasons
+            if season.get("current") and season["year"] in seasons
+        ),
+        seasons[0] if seasons else None
     )
 
     selected_season = request.args.get("season", type=int)
 
     if selected_season not in seasons:
-        selected_season = seasons[0] if seasons else None
+        selected_season = current_season
 
     # =====================================
     # ACTIVE TAB

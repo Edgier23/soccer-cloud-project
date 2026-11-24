@@ -15,7 +15,11 @@ API_KEY = os.getenv("API_FOOTBALL_KEY")
 def init_cache(app):
     """Initialize the cache with the Flask application."""
     app.config["CACHE_TYPE"] = "FileSystemCache"
-    app.config["CACHE_DIR"] = "instance/cache"
+    # App Engine only allows writing to /tmp
+    if os.getenv("GAE_ENV", "").startswith("standard"):
+        app.config["CACHE_DIR"] = "/tmp/cache"
+    else:
+        app.config["CACHE_DIR"] = "instance/cache"
     app.config["CACHE_DEFAULT_TIMEOUT"] = 900
     app.config["CACHE_THRESHOLD"] = 1000
 
