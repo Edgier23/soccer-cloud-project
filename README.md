@@ -1,323 +1,245 @@
 # Soccer Cloud
 
-A cloud-based soccer information web application developed as a final project for the Cloud Computing course at the University of Texas at San Antonio (UTSA).
+A cloud-based soccer statistics web application developed as the final project (Group 08) for CS 5573 Cloud Computing at the University of Texas at San Antonio (UTSA).
 
-Soccer Cloud provides an interface for exploring soccer competitions, viewing match results, and accessing historical league standings using data from API-Football.
+Soccer Cloud retrieves soccer data from API-Football and presents match results, live scores, league standings, detailed match statistics, and server-generated charts. It is built with Python, Flask, Jinja2, HTML, CSS, JavaScript, and Matplotlib, and is deployed on Google App Engine.
 
-The application is built with Python, Flask, Jinja2, HTML, CSS, and JavaScript.
+- **Live app:** https://soccer-cloud-project.uc.r.appspot.com
+- **Demo video:** https://utsa.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=6e5f70b0-9c98-427f-9cc4-b5160010a5df
 
 ## 1. Project Overview
 
-The goal of Soccer Cloud is to develop a web application that retrieves and displays soccer information from an external API and can be deployed to a cloud platform.
+The project has three goals:
 
-The application focuses on:
+1. Understand the basic functionality of Google App Engine by developing and deploying a cloud-based web service in Python 3.
+2. Understand how an external API is used from Python in a cloud environment, by integrating API-Football to retrieve match results, league standings, match statistics, and live match information.
+3. Process the retrieved data and display it with tables, charts, and other visualizations.
 
-- Soccer matches and results.
-- International and domestic competitions.
-- Historical league standings.
-- Selected match statistics, subject to API availability.
-- A responsive interface for browsing soccer information.
+The application uses a modular architecture that separates API communication, data processing, routing, and frontend presentation.
 
-The project is designed with a modular architecture that separates API communication, data processing, routing, and frontend presentation.
-
-**Development status:** In progress. The competition catalog and match browsing functionality have been implemented. Competition detail pages and standings integration are being developed and tested. Additional match statistics and cloud deployment are planned.
+**Status:** Complete and deployed to Google App Engine.
 
 ## 2. Technology Stack
 
 | Component | Technology |
 |---|---|
-| Backend | Python 3.11, Flask |
+| Cloud platform | Google App Engine Standard (python313 runtime, us-central) |
+| Build and deploy | Google Cloud Build, Google Cloud CLI (`gcloud`) |
+| Backend | Python 3.13, Flask, Gunicorn |
 | Frontend | HTML, CSS, JavaScript, Jinja2 |
-| Soccer data | API-Football v3 |
-| Caching | Flask-Caching |
-| Configuration | Python dotenv |
+| Charts | Matplotlib (Agg backend, PNG images generated in memory) |
+| Soccer data | API-Football v3 (Mega plan) |
+| Caching | Flask-Caching (file cache) |
+| Configuration | Environment variables (`env_variables.yaml` on App Engine, `.env` locally) |
 | Version control | Git and GitHub |
-| Cloud platform | Google App Engine (planned) |
 
 ## 3. Project Structure
 
-The project follows a modular structure:
-
 ```text
 soccer-cloud-project/
-├── main.py
+├── main.py                    # Creates the Flask app and registers routes
+├── app.yaml                   # App Engine configuration (python313 runtime)
+├── .gcloudignore              # Files excluded from App Engine uploads
+├── requirements.txt
 ├── config/
 │   ├── constants.py
 │   └── competition_config.py
 ├── routes/
-│   ├── matches.py
-│   ├── competitions.py
+│   ├── matches.py             # /, /live, /match/<id>, /match/<id>/chart.png
+│   ├── competitions.py        # /competitions, /competitions/<id>, points chart
 │   └── errors.py
 ├── services/
-│   └── football_api.py
+│   └── football_api.py        # All API-Football requests, with caching
 ├── utils/
-│   ├── timezone_utils.py
+│   ├── charts.py              # Matplotlib charts
+│   ├── stats_processing.py    # Match statistics for the match page
 │   ├── match_processing.py
+│   ├── fixture_processing.py
 │   ├── competition_processing.py
-│   └── standings_processing.py
+│   ├── competition_structure.py
+│   ├── knockout_processing.py
+│   ├── standings_processing.py
+│   └── timezone_utils.py
 ├── templates/
 │   ├── base.html
 │   ├── index.html
+│   ├── match_detail.html
 │   ├── competitions.html
 │   ├── competition_detail.html
 │   ├── 404.html
 │   └── components/
-├── static/
-│   ├── css/
-│   └── js/
-├── requirements.txt
-├── .gitignore
-└── README.md
+└── static/
+    ├── css/
+    └── js/
 ```
-
-Some additional development and testing files may also be present.
 
 ### Main components
 
-**`main.py`** initializes the Flask application and registers the application routes.
+**`main.py`** initializes the Flask application, configures caching, and registers the routes. App Engine starts this `app` object with Gunicorn automatically.
 
-**`routes/`** handles HTTP requests and renders the corresponding pages.
+**`routes/`** handles HTTP requests and renders pages or chart images.
 
-**`services/football_api.py`** manages requests to API-Football and integrates response caching.
+**`services/football_api.py`** sends every request to API-Football and caches responses. Cache lifetimes match how quickly the data changes: 30 seconds for live scores, 60 seconds for a single match, one hour for fixtures, standings, and the current round, and one day for league catalogs and round lists.
 
-**`utils/`** contains reusable functions for transforming API responses into data structures suitable for the frontend.
+**`utils/`** transforms API responses into structures for the templates and draws the Matplotlib charts.
 
-**`templates/`** contains Jinja2 templates and reusable interface components.
+**`templates/`** and **`static/`** contain the Jinja2 pages, reusable components, styling, and client-side JavaScript.
 
-**`static/`** contains application styling and client-side JavaScript.
-
-## 4. Installation and Setup
+## 4. Running Locally
 
 ### Prerequisites
 
-Before running Soccer Cloud, install:
-
-- Python 3.11
-- Anaconda or another compatible Python environment manager
+- Python 3.13 (3.11 or later also works)
 - Git
 - An API-Football account and API key
 
-### Step 1 — Clone the repository
+### Step 1: Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Edgier23/soccer-cloud-project.git
 cd soccer-cloud-project
 ```
 
-Replace `<repository-url>` with the GitHub repository URL.
-
-### Step 2 — Create a Python environment
-
-Using Anaconda Prompt:
-
-```bash
-conda create -n soccer-cloud python=3.11
-conda activate soccer-cloud
-```
-
-If the environment already exists, only activate it:
-
-```bash
-conda activate soccer-cloud
-```
-
-### Step 3 — Install dependencies
-
-From the project root:
+### Step 2: Install dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### Step 4 — Configure API-Football
+On Windows, use `py -m pip install -r requirements.txt` if `python` is not recognized. The `tzdata` package in `requirements.txt` provides the time zone data that Windows lacks.
 
-Soccer Cloud uses API-Football v3 to retrieve soccer information.
+### Step 3: Configure the API key
 
-1. Create an account at https://www.api-football.com/
-2. Obtain your API key.
-3. Create a file named `.env` in the project root.
-4. Add the following variable:
+Create a file named `.env` in the project root:
 
 ```dotenv
 API_FOOTBALL_KEY=your_api_key_here
 ```
 
-Replace `your_api_key_here` with your actual key.
+Alternatively, set `API_FOOTBALL_KEY` as an environment variable.
 
-**Security:** The `.env` file must not be committed or uploaded to GitHub. Each contributor should use their own local configuration.
+**Security:** never commit `.env` or `env_variables.yaml`. Both are listed in `.gitignore`.
 
-API-Football subscription limits and historical data availability may vary depending on the selected plan.
+API-Football's free plan allows 100 requests per day and only seasons 2022 to 2024. The deployed app uses the Mega plan for current-season data.
 
-### Step 5 — Run the application
-
-From the project directory, with the environment activated:
+### Step 4: Run the application
 
 ```bash
 python main.py
 ```
 
-Open the local development server in a browser:
+Open http://127.0.0.1:5000 in a browser. Press `Ctrl + C` to stop the server.
 
-http://127.0.0.1:5000
+## 5. Deploying to Google App Engine
 
-To stop the server, press `Ctrl + C` in the terminal.
+### One-time setup
 
-## 5. Application Features
+1. Create a Google Cloud project, link billing, and create an App Engine application (region `us-central`).
+2. Enable the Cloud Build API.
+3. Install the Google Cloud CLI and run `gcloud init`, selecting the project.
 
-### Home — Matches
+### Configuration files
 
-The home page displays soccer fixtures and match results for a selected date.
+`app.yaml`:
 
-It includes:
+```yaml
+runtime: python313
 
-- Competition and team information.
-- Team logos and match scores.
-- Match status and scheduling information.
-- Timezone-aware dates and times.
-- Matches organized by competition.
-
-### Competitions Catalog
-
-The competitions page provides a navigable catalog of soccer leagues and tournaments.
-
-The catalog contains:
-
-- Featured domestic leagues.
-- Featured continental competitions.
-- International competitions.
-- Country-specific competitions.
-- Competition logos and geographic information.
-
-The catalog is dynamically generated from API-Football data.
-
-### Competition Details
-
-Individual competition pages are accessed using a route such as:
-
-```text
-/competitions/39
+includes:
+  - env_variables.yaml
 ```
 
-The detail view is designed to display:
+Create `env_variables.yaml` (not committed to GitHub):
 
-- Competition name and logo.
-- Country or geographic category.
-- Competition type.
-- Available season selection.
-- Standings, where supported.
+```yaml
+env_variables:
+  API_FOOTBALL_KEY: "your_api_key_here"
+```
 
-### Standings
+`.gcloudignore` keeps `.git`, caches, and local files out of the upload while still uploading `env_variables.yaml`.
 
-The standings processor supports different structures returned by API-Football, including:
+App Engine's file system is read-only except `/tmp`, so the app automatically stores its cache in `/tmp/cache` and Matplotlib's configuration in `/tmp/matplotlib` when it runs on App Engine.
 
-- Single-table leagues.
-- Competitions with multiple groups.
-- Competitions containing multiple tournament phases.
+### Deploy
 
-The data transformation has been tested using Premier League, UEFA Champions League, and Liga MX historical standings.
+```bash
+gcloud app deploy
+gcloud app browse
+```
 
-### Features Under Development
+On Windows PowerShell, use `gcloud.cmd app deploy` if script execution is blocked. View logs with `gcloud app logs tail -s default`.
 
-- Complete competition detail views.
-- Historical match browsing by season.
-- Selected match statistics.
-- Statistical visualizations.
-- Knockout-round presentation where sufficient API data is available.
-- Deployment to Google App Engine.
+## 6. Application Features
 
-## 6. API-Football Integration
+### Match Results (`/`)
 
-The application retrieves soccer data through API-Football v3.
+Today's fixtures and results, grouped by competition, with team logos, scores, match status, and times in the visitor's time zone. Each match links to its statistics page.
 
-Relevant API endpoints include:
+### Live Matches (`/live`)
+
+Matches currently in progress with the match minute. The page refreshes every 60 seconds.
+
+### Competitions (`/competitions`)
+
+A catalog of featured domestic leagues, continental competitions, international competitions, and country competitions.
+
+### Competition Details (`/competitions/<id>`)
+
+- Opens on the current season; seasons from 2020 onward can be selected.
+- **Standings:** single-table leagues, multi-group competitions, and multi-phase tournaments, each with a Matplotlib points chart.
+- **Matches:** fixtures by round, opening on the round currently being played; each match links to its statistics page.
+- **Knockout:** two-legged ties and brackets where the API provides knockout data.
+
+### Match Statistics (`/match/<id>`)
+
+Scoreboard, venue, goal scorers (with penalty and own-goal labels), and side-by-side bars for possession, shots, shots on target, corners, fouls, offsides, cards, and pass accuracy, plus a Matplotlib head-to-head chart.
+
+### Charts
+
+Charts are drawn on the server with Matplotlib and returned as PNG images:
+
+- `/match/<id>/chart.png`: head-to-head match statistics.
+- `/competitions/<id>/<season>/points.png`: points per team for a standings table.
+
+Chart routes reuse cached API data, so they do not make additional API requests.
+
+## 7. API-Football Integration
 
 | Endpoint | Purpose |
 |---|---|
 | `/leagues` | Competition metadata and seasons |
-| `/fixtures` | Fixtures and match results |
+| `/fixtures` | Fixtures by date, live matches (`live=all`), and single matches with events and statistics (`id=`) |
+| `/fixtures/rounds` | Competition rounds and the current round (`current=true`) |
 | `/standings` | League and group standings |
-| `/fixtures/rounds` | Competition rounds |
-| `/fixtures/statistics` | Match statistics |
 
-Not all endpoints are currently integrated into the interface.
-
-The application uses caching to reduce repeated API calls and help manage subscription request limits.
-
-**Important:** Not every competition or season provides the same information. Features should adapt to the data returned by the API rather than assume that every tournament uses the same format.
-
-## 7. Development Guidelines
-
-To maintain a consistent project structure:
-
-1. Keep HTTP route handlers inside `routes/`.
-2. Keep external API communication inside `services/`.
-3. Place data transformation and business logic inside `utils/`.
-4. Use Jinja2 templates for page structure and reusable components.
-5. Keep CSS and JavaScript in their corresponding `static/` directories.
-6. Avoid hardcoding competition-specific tournament rules when the available API data can determine the display.
-7. Test changes locally before submitting them to GitHub.
-8. Never commit API keys, environment files, or local Python environments.
-
-### Recommended Git Workflow
-
-Each contributor should work on a separate branch for substantial features.
-
-Create a branch:
-
-```bash
-git checkout main
-git pull origin main
-git checkout -b feature/your-feature
-```
-
-After making changes:
-
-```bash
-git status
-git add .
-git commit -m "Describe the implemented feature"
-git push -u origin feature/your-feature
-```
-
-Submit a pull request for review before merging into `main`.
-
-This helps prevent teammates from overwriting each other's changes.
+All requests send the key in the `x-apisports-key` header. Not every competition or season provides the same information, so features adapt to the data returned by the API.
 
 ## 8. Testing
 
-The project includes development scripts to inspect API responses and validate data processing.
+- Each feature was tested locally and on the live App Engine site.
+- Routes were checked with Flask's test client against mocked API responses (all pages, both charts, the current-round default, API-failure fallbacks, and not-found pages).
+- The team tested the live site with a shared page-by-page checklist, including phone-sized screens.
 
-Examples:
+## 9. Development Guidelines
 
-```bash
-python test_leagues.py
-python test_competition_processing.py
-python test_standings.py
-python test_standings_processing.py
-```
+1. Keep HTTP route handlers in `routes/`.
+2. Keep external API communication in `services/`.
+3. Place data transformation, business logic, and charts in `utils/`.
+4. Use Jinja2 templates and reusable components for pages.
+5. Keep CSS and JavaScript in `static/`.
+6. Test locally before pushing to GitHub, and test the live site after deploying.
+7. Never commit API keys, environment files, or local Python environments.
 
-Some tests make requests to API-Football and therefore may consume API quota.
+## 10. Contributors (Group 08)
 
-## 9. Cloud Deployment
+- Alan Eduardo Alvarado Juarez
+- Jonathan J. De Koning
+- Joseph Antonio Figueroa
 
-Google App Engine is the intended deployment platform.
-
-Cloud deployment configuration, production environment variables, and the final hosted application will be documented as development progresses.
-
-## 10. Contributors
-
-Soccer Cloud is being developed as a collaborative Cloud Computing course project at UTSA.
-
-Contributors:
-
-- Alan Alvarado
-- Joseph
-- Jonathan
-
-Development tasks and contributions will be tracked through GitHub commits and pull requests.
+All three members contributed equally to design, implementation, cloud deployment, testing, documentation, and the demo.
 
 ## 11. Academic Purpose
 
-This project was created for educational purposes as part of a university Cloud Computing course.
+This project was created for educational purposes as part of CS 5573 Cloud Computing at UTSA.
 
 Soccer information and related assets are provided by API-Football and their respective data owners. Soccer Cloud is not affiliated with the soccer leagues or teams represented in the application.
