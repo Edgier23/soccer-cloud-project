@@ -1,11 +1,25 @@
-# Soccer Cloud
+# Soccer Cloud | Cloud-based soccer statistics
 
-A cloud-based soccer statistics web application developed as the final project (Group 08) for CS 5573 Cloud Computing at the University of Texas at San Antonio (UTSA).
+**Graduate team project · UTSA · CS 5573 Cloud Computing · Fall 2026**
 
-Soccer Cloud retrieves soccer data from API-Football and presents match results, live scores, league standings, detailed match statistics, and server-generated charts. It is built with Python, Flask, Jinja2, HTML, CSS, JavaScript, and Matplotlib, and is deployed on Google App Engine.
+Soccer Cloud turns external football data into a web application for browsing match results, live scores, standings, tournament rounds and match statistics. The project demonstrates API integration, modular software architecture, data transformation and deployment on Google App Engine.
 
-- **Live app:** https://soccer-cloud-project.uc.r.appspot.com
-- **Demo video:** https://utsa.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=6e5f70b0-9c98-427f-9cc4-b5160010a5df
+- [Portfolio case study: Alan Eduardo Alvarado Juarez](docs/project-case-study.md)
+- [Architecture and technical decisions](docs/architecture.md)
+- [Original deployment](https://soccer-cloud-project.uc.r.appspot.com) (current availability not verified)
+- [Academic demo video](https://utsa.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=6e5f70b0-9c98-427f-9cc4-b5160010a5df) (may require UTSA access)
+
+## Project highlights
+
+| Challenge | Implemented approach |
+|---|---|
+| External data integration | Centralized API-Football service |
+| API quota and data freshness | Four cache lifetimes, from 30 seconds to 24 hours |
+| Diverse competition formats | Data processing for standings, tournament phases and knockout ties |
+| Cloud runtime constraints | App Engine Standard with writable temporary cache storage |
+| Data presentation | Responsive Jinja2 pages and server-generated Matplotlib charts |
+
+The academic report records 21 successful checks at submission. Original automated test scripts are not included in the current repository. No current uptime, latency or cost-savings claims are made.
 
 ## 1. Project Overview
 
@@ -17,7 +31,7 @@ The project has three goals:
 
 The application uses a modular architecture that separates API communication, data processing, routing, and frontend presentation.
 
-**Status:** Complete and deployed to Google App Engine.
+**Status:** Completed and deployed at academic submission; current service availability has not been verified.
 
 ## 2. Technology Stack
 
@@ -120,7 +134,7 @@ Alternatively, set `API_FOOTBALL_KEY` as an environment variable.
 
 **Security:** never commit `.env` or `env_variables.yaml`. Both are listed in `.gitignore`.
 
-API-Football's free plan allows 100 requests per day and only seasons 2022 to 2024. The deployed app uses the Mega plan for current-season data.
+During the project, the free plan was limited to 100 requests per day and seasons 2022–2024. The team used the Mega plan for current-season data. Check current provider terms before running or deploying.
 
 ### Step 4: Run the application
 
