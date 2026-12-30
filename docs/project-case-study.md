@@ -4,7 +4,7 @@
 
 ## Context and objective
 
-A three-person graduate project to build a cloud-hosted soccer statistics application using an external data provider. The objective was to demonstrate cloud deployment, API integration and useful data presentation within the academic schedule.
+As a soccer fan, I proposed a cloud-hosted soccer statistics application for our three-person graduate project. The academic schedule made it important to select a data source that let us focus on software design and cloud configuration rather than collecting the data ourselves. Our team evaluated providers and selected API-Football for its coverage and free prototype tier.
 
 ## Solution
 
@@ -12,13 +12,14 @@ The team integrated API-Football with a Python/Flask application, separated API 
 
 ## Individual contribution
 
-My recorded contributions include the initial application implementation and subsequent dynamic tournament navigation and knockout-stage support. These changes established the application structure, API integration, data-processing foundations and competition interfaces. The [commit history](https://github.com/Edgier23/soccer-cloud-project/commits/main/) provides supporting evidence.
+I defined the project scope, initiated the modular Flask application, and developed its API integration, early caching, match results, competition catalog, standings, fixture navigation, knockout visualization, time-zone and country-based browsing logic, and initial UI. The country catalog used a configured default rather than automatic location personalization. I also prepared the earlier technical report. The [initial implementation](https://github.com/Edgier23/soccer-cloud-project/commit/d36f910) and [tournament and knockout commit](https://github.com/Edgier23/soccer-cloud-project/commit/fe88387) support these technical contributions.
 
-The project was collaborative. The original academic documentation credits Alan Eduardo Alvarado Juarez, Jonathan J. De Koning and Joseph Antonio Figueroa equally across design, implementation, deployment, testing, documentation and demonstration. Later live-match, statistics, chart and deployment work is not presented as my exclusive contribution.
+The project was collaborative. The submitted academic report credits Alan Eduardo Alvarado Juarez, Jonathan J. De Koning and Joseph Antonio Figueroa equally across project phases. Our earlier report provides the individual role breakdown: Joseph led cloud configuration and deployment and contributed live matches, statistics, server-side charts and UI refinements; Jonathan contributed functional validation and the demonstration. See the [portfolio edition of the technical report](Soccer_Cloud_Technical_Report_Portfolio.pdf).
 
 ## Engineering decisions
 
-- Use an existing sports-data API rather than building a data collection platform from scratch.
+- Select an existing sports-data API rather than building a data collection platform from scratch. The 100-request daily free plan supported initial prototyping; the team upgraded for current-season access during later testing.
+- Choose Flask with Joseph because of prior framework experience; use Google App Engine because Joseph's cloud experience reduced implementation risk.
 - Separate API communication, data transformation, routes and presentation to improve maintainability.
 - Handle different tournament structures, including multi-phase competitions and knockout ties.
 - Use differentiated cache lifetimes to balance data freshness and upstream request consumption.
@@ -26,7 +27,11 @@ The project was collaborative. The original academic documentation credits Alan 
 
 ## Evidence and limitations
 
-The team delivered a deployed application and documented 21 successful checks in its final academic report. The repository contains source code and deployment configuration, but not the original automated test scripts. Current deployment availability, API subscription and performance metrics have not been independently verified.
+The team delivered a deployed application. The final academic report documents 21 successful mocked route checks at submission, as well as browser and live-site validation. The repository contains source code and deployment configuration, but not the original automated test scripts or completed checklist. Current deployment availability, API subscription and performance metrics have not been independently verified.
+
+![Competition knockout stage](images/knockout-stage.jpg)
+
+Generative AI supported brainstorming, development, troubleshooting, explanations and writing. The team remained responsible for technical decisions and validation.
 
 ## Professional relevance
 

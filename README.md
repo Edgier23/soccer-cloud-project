@@ -6,6 +6,7 @@ Soccer Cloud turns external football data into a web application for browsing ma
 
 - [Portfolio case study: Alan Eduardo Alvarado Juarez](docs/project-case-study.md)
 - [Architecture and technical decisions](docs/architecture.md)
+- [Technical report (portfolio edition, PDF)](docs/Soccer_Cloud_Technical_Report_Portfolio.pdf)
 - [Original deployment](https://soccer-cloud-project.uc.r.appspot.com) (current availability not verified)
 - [Academic demo video](https://utsa.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=6e5f70b0-9c98-427f-9cc4-b5160010a5df) (may require UTSA access)
 
@@ -20,6 +21,24 @@ Soccer Cloud turns external football data into a web application for browsing ma
 | Data presentation | Responsive Jinja2 pages and server-generated Matplotlib charts |
 
 The academic report records 21 successful checks at submission. Original automated test scripts are not included in the current repository. No current uptime, latency or cost-savings claims are made.
+
+## Application preview
+
+*Screenshots from the Fall 2026 project report; they represent the application at submission.*
+
+![Competition catalog showing domestic and continental leagues](docs/images/competition-catalog.jpg)
+
+| Tournament navigation | Match statistics |
+|---|---|
+| ![Knockout stage with aggregate scores](docs/images/knockout-stage.jpg) | ![Match statistics and comparison bars](docs/images/match-statistics.jpg) |
+
+[Match results](docs/images/match-results.jpg) · [Live matches](docs/images/live-matches.jpg) · [Match chart](docs/images/match-chart.jpg) · [Standings chart](docs/images/standings-chart.jpg)
+
+## System architecture
+
+![Soccer Cloud runtime and deployment workflow](docs/images/architecture.jpg)
+
+The deployment was initiated with Google Cloud CLI and built with Cloud Build; GitHub was used for source control, not as an automated deployment pipeline. [Redacted App Engine deployment evidence](docs/images/app-engine-versions-redacted.jpg) · [Redacted Cloud Build history](docs/images/cloud-build-redacted.jpg).
 
 ## 1. Project Overview
 
@@ -215,7 +234,7 @@ Charts are drawn on the server with Matplotlib and returned as PNG images:
 - `/match/<id>/chart.png`: head-to-head match statistics.
 - `/competitions/<id>/<season>/points.png`: points per team for a standings table.
 
-Chart routes reuse cached API data, so they do not make additional API requests.
+Chart routes reuse the same API-service cache; a cache miss can still trigger an upstream request.
 
 ## 7. API-Football Integration
 
@@ -250,10 +269,10 @@ All requests send the key in the `x-apisports-key` header. Not every competition
 - Jonathan J. De Koning
 - Joseph Antonio Figueroa
 
-All three members contributed equally to design, implementation, cloud deployment, testing, documentation, and the demo.
+The submitted group report credits all three members equally across design, implementation, cloud deployment, testing, documentation, and the demo. The [portfolio report](docs/Soccer_Cloud_Technical_Report_Portfolio.pdf) preserves the earlier role-specific breakdown.
 
 ## 11. Academic Purpose
 
-This project was created for educational purposes as part of CS 5573 Cloud Computing at UTSA.
+This project was created for educational purposes as part of CS 5573 Cloud Computing at UTSA. Generative AI supported brainstorming, development, troubleshooting, technical explanations and report editing; the team remained responsible for decisions, implementation, validation and accuracy.
 
 Soccer information and related assets are provided by API-Football and their respective data owners. Soccer Cloud is not affiliated with the soccer leagues or teams represented in the application.
