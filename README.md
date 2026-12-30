@@ -7,8 +7,8 @@ Soccer Cloud turns external football data into a web application for browsing ma
 - [Portfolio case study: Alan Eduardo Alvarado Juarez](docs/project-case-study.md)
 - [Architecture and technical decisions](docs/architecture.md)
 - [Technical report (portfolio edition, PDF)](docs/Soccer_Cloud_Technical_Report_Portfolio.pdf)
-- [Original deployment](https://soccer-cloud-project.uc.r.appspot.com) (current availability not verified)
-- [Academic demo video](https://utsa.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=6e5f70b0-9c98-427f-9cc4-b5160010a5df) (may require UTSA access)
+- [Live application](https://soccer-cloud-project.uc.r.appspot.com/?timezone=America%2FMexico_City) (accessible as reported by the project author on December 30, 2026; data availability may vary)
+- [Academic demo video](https://utsa.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=6e5f70b0-9c98-427f-9cc4-b5160010a5df) (public recording, as confirmed by the project author)
 
 ## Project highlights
 
@@ -50,7 +50,7 @@ The project has three goals:
 
 The application uses a modular architecture that separates API communication, data processing, routing, and frontend presentation.
 
-**Status:** Completed and deployed at academic submission; current service availability has not been verified.
+**Status:** Completed and deployed at academic submission. The author reported the site accessible on December 30, 2026. The paid API subscription was purchased for one month; live data and continued availability are not guaranteed. The application is an academic demonstration, not a maintained production service.
 
 ## 2. Technology Stack
 
